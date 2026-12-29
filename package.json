@@ -1,0 +1,38 @@
+{
+  "name": "roaring-js",
+  "version": "0.1.0",
+  "description": "Roaring bitmaps in pure JavaScript, compatible with the Java, C/C++ and Go libraries",
+  "keywords": ["roaring", "bitmap", "bitset", "compressed", "set", "integers"],
+  "homepage": "https://github.com/RoaringBitmap/roaring-js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RoaringBitmap/roaring-js.git"
+  },
+  "bugs": "https://github.com/RoaringBitmap/roaring-js/issues",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": ["src"],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "typecheck": "tsc --noEmit --strict --target es2022 --module nodenext test/types.ts",
+    "benchmark": "node bench/benchmark.js",
+    "interop": "interop/run.sh"
+  },
+  "devDependencies": {
+    "fastbitset": "^0.5.3",
+    "typedfastbitset": "^0.8.1",
+    "typescript": "^5.9.0"
+  }
+}
