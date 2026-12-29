@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: ["22.12.0", "22", "24", "26"]
+        include:
+          - { os: macos-latest, node: "24" }
+          - { os: windows-latest, node: "24" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+
+  # The C, Go and Java libraries read our files, and we read theirs.
+  interop:
+    runs-on: ubuntu-latest
+    env:
+      JAVA_VERSION_OF_ROARING: 1.8.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: RoaringBitmap/CRoaring
+          path: deps/CRoaring
+      - uses: actions/checkout@v7
+        with:
+          repository: RoaringBitmap/roaring
+          path: deps/roaring
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download the Java library
+        run: >
+          curl -fsSL -o deps/roaringbitmap.jar
+          "https://repo1.maven.org/maven2/org/roaringbitmap/RoaringBitmap/$JAVA_VERSION_OF_ROARING/RoaringBitmap-$JAVA_VERSION_OF_ROARING.jar"
+      - run: npm run interop
+        env:
+          CROARING: ${{ github.workspace }}/deps/CRoaring
+          GOROARING: ${{ github.workspace }}/deps/roaring
+          JAVA_JAR: ${{ github.workspace }}/deps/roaringbitmap.jar

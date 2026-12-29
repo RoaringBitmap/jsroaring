@@ -1,6 +1,7 @@
 // Files shared with the Java, C and Go libraries, see testdata/README.md.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import test from "node:test";
 import { RoaringBitmap32, RoaringBitmap64, RoaringFormatError } from "../src/index.js";
 
@@ -69,4 +70,9 @@ test("invalid files", () => {
   for (const name of ["emptyinput", "invalidsize", "keytoosmall", "sizetoosmall"]) {
     assert.throws(() => RoaringBitmap64.deserialize(read(`64map${name}.bin`)), RoaringFormatError, name);
   }
+});
+
+test("the library can be loaded with require", () => {
+  const library = createRequire(import.meta.url)("../src/index.js");
+  assert.equal(library.RoaringBitmap32, RoaringBitmap32); // the same class
 });

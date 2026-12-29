@@ -16,7 +16,16 @@ and [FastBitSet.js](https://github.com/lemire/FastBitSet.js).
 
 ## Usage
 
-The library is an ES module, with TypeScript definitions.
+The library is not on npm yet. In the meantime, install it from GitHub:
+
+```
+npm install github:RoaringBitmap/roaring-js
+```
+
+Beware that the `roaring-js` package on npm is an unrelated project.
+
+The library is an ES module, with TypeScript definitions. It requires Node.js 22.12 or better, or a recent browser.
+From a CommonJS module, you can use `const { RoaringBitmap32 } = require("roaring-js");`.
 
 ```javascript
 import { RoaringBitmap32, RoaringBitmap64 } from "roaring-js";
