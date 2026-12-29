@@ -1,4 +1,4 @@
-# roaring-js
+# jsroaring
 
 [Roaring bitmaps](https://roaringbitmap.org) in pure JavaScript: compressed sets of integers with fast
 unions, intersections, differences, and so forth. There is no dependency, no native code and no
@@ -16,19 +16,15 @@ and [FastBitSet.js](https://github.com/lemire/FastBitSet.js).
 
 ## Usage
 
-The library is not on npm yet. In the meantime, install it from GitHub:
-
 ```
-npm install github:RoaringBitmap/roaring-js
+npm install jsroaring
 ```
-
-Beware that the `roaring-js` package on npm is an unrelated project.
 
 The library is an ES module, with TypeScript definitions. It requires Node.js 22.12 or better, or a recent browser.
-From a CommonJS module, you can use `const { RoaringBitmap32 } = require("roaring-js");`.
+From a CommonJS module, you can use `const { RoaringBitmap32 } = require("jsroaring");`.
 
 ```javascript
-import { RoaringBitmap32, RoaringBitmap64 } from "roaring-js";
+import { RoaringBitmap32, RoaringBitmap64 } from "jsroaring";
 
 const a = new RoaringBitmap32([1, 2, 3, 1000]); // from any iterable
 a.add(5).addRange(100, 200); // ranges are [start, end)
@@ -83,7 +79,7 @@ from and to such words directly, without going through the values one by one:
 With [TypedFastBitSet.js](https://github.com/lemire/TypedFastBitSet.js) (`npm install typedfastbitset`):
 
 ```javascript
-import { RoaringBitmap32 } from "roaring-js";
+import { RoaringBitmap32 } from "jsroaring";
 import { TypedFastBitSet } from "typedfastbitset";
 
 const bitset = new TypedFastBitSet([1, 2, 1000]);
@@ -96,7 +92,7 @@ exported.array(); // [1, 2, 5, 1000]
 With [FastBitSet.js](https://github.com/lemire/FastBitSet.js) (`npm install fastbitset`):
 
 ```javascript
-import { RoaringBitmap32 } from "roaring-js";
+import { RoaringBitmap32 } from "jsroaring";
 import FastBitSet from "fastbitset";
 
 const bitset = new FastBitSet([1, 2, 1000]);
@@ -121,7 +117,7 @@ Good to know:
 
 ```javascript
 import { readFileSync, writeFileSync } from "node:fs";
-import { RoaringBitmap32 } from "roaring-js";
+import { RoaringBitmap32 } from "jsroaring";
 
 const bitmap = RoaringBitmap32.fromRange(0, 100000);
 bitmap.runOptimize(); // optional, often makes it smaller

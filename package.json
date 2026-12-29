@@ -1,14 +1,14 @@
 {
-  "name": "roaring-js",
+  "name": "jsroaring",
   "version": "0.1.0",
   "description": "Roaring bitmaps in pure JavaScript, compatible with the Java, C/C++ and Go libraries",
   "keywords": ["roaring", "bitmap", "bitset", "compressed", "set", "integers"],
-  "homepage": "https://github.com/RoaringBitmap/roaring-js",
+  "homepage": "https://github.com/RoaringBitmap/jsroaring",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/RoaringBitmap/roaring-js.git"
+    "url": "git+https://github.com/RoaringBitmap/jsroaring.git"
   },
-  "bugs": "https://github.com/RoaringBitmap/roaring-js/issues",
+  "bugs": "https://github.com/RoaringBitmap/jsroaring/issues",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./src/index.js",
