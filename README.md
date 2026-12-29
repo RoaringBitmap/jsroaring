@@ -130,13 +130,13 @@ Use the following functions in the other libraries:
 
 | | 32-bit | 64-bit |
 |---|---|---|
-| Java | `RoaringBitmap`: `serialize`, `deserialize` | `Roaring64NavigableMap`: `serializePortable`, `deserializePortable` |
+| Java | `RoaringBitmap`: `serialize`, `deserialize` | `Roaring64NavigableMap` or, in recent versions, `Roaring64Bitmap`: `serializePortable`, `deserializePortable` |
 | C | `roaring_bitmap_portable_serialize`, `roaring_bitmap_portable_deserialize_safe` | `roaring64_bitmap_portable_serialize`, `roaring64_bitmap_portable_deserialize_safe` |
 | C++ | `Roaring`: `write`, `readSafe` | `Roaring64Map`: `write`, `readSafe` |
 | Go | `roaring.Bitmap`: `WriteTo`, `ReadFrom` | `roaring64.Bitmap`: `WriteTo`, `ReadFrom` |
 
-The other formats are not supported: the frozen and native formats of CRoaring, the legacy format of
-`Roaring64NavigableMap` (its default with `serialize`), and Java's `Roaring64Bitmap`. Java integers are signed, but the bitmaps treat them
+The other formats are not supported: the frozen and native formats of CRoaring, and what Java's
+`Roaring64NavigableMap` (by default) and `Roaring64Bitmap` write with `serialize`. Java integers are signed, but the bitmaps treat them
 as unsigned: `-1` in Java is `4294967295` here with 32 bits.
 
 `deserialize` checks the data, and throws a `RoaringFormatError` if it is truncated or invalid. It ignores

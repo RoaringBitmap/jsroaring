@@ -3,6 +3,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.Arrays;
 import org.roaringbitmap.RoaringBitmap;
+import org.roaringbitmap.longlong.Roaring64Bitmap;
 import org.roaringbitmap.longlong.Roaring64NavigableMap;
 
 public class Interop {
@@ -48,6 +49,13 @@ public class Interop {
     Roaring64NavigableMap b = new Roaring64NavigableMap();
     b.deserializePortable(input(data));
     check(Arrays.equals(bytes(b), data), name + ": different bytes");
+    // the other 64-bit class
+    Roaring64Bitmap c = new Roaring64Bitmap();
+    c.deserializePortable(input(data));
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    c.serializePortable(new DataOutputStream(out));
+    check(Arrays.equals(out.toByteArray(), data), name + ": different bytes (Roaring64Bitmap)");
+    check(Arrays.equals(c.toArray(), b.toArray()), name + ": different values (Roaring64Bitmap)");
     return b;
   }
 
