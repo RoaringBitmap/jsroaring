@@ -317,7 +317,21 @@ export class RoaringBitmap32 {
   rangeCardinality(start, end) {
     checkRange(start, end);
     if (start >= end) return 0;
-    return this._countBelow(end) - this._countBelow(start);
+    const firstKey = Math.floor(start / 65536);
+    const lastKey = Math.floor((end - 1) / 65536);
+    const { _keys: keys, _containers: containers } = this;
+    let i = this._find(firstKey);
+    if (i < 0) i = ~i;
+    let count = 0;
+    for (; i < keys.length; i++) {
+      const key = keys[i];
+      if (key > lastKey) break;
+      const c = containers[i];
+      const lo = key === firstKey ? start % 65536 : 0;
+      const hi = key === lastKey ? ((end - 1) % 65536) + 1 : 65536;
+      count += lo === 0 && hi === 65536 ? c.card : C.rangeCardinality(c, lo, hi);
+    }
+    return count;
   }
 
   /** Whether all of the values in [start, end) are present. */

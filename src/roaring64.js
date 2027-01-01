@@ -303,7 +303,25 @@ export class RoaringBitmap64 {
     start = toBound(start);
     end = toBound(end);
     if (start >= end) return 0n;
-    return this._countBelow(end) - this._countBelow(start);
+    const last = end - 1n;
+    const firstKey = Number(start >> 32n);
+    const lastKey = Number(last >> 32n);
+    let i = this._find(firstKey);
+    if (i < 0) i = ~i;
+    let count = 0n;
+    for (; i < this._keys.length; i++) {
+      const key = this._keys[i];
+      if (key > lastKey) break;
+      const bitmap = this._bitmaps[i];
+      if (key > firstKey && key < lastKey) {
+        count += BigInt(bitmap.size);
+      } else {
+        const lo = key === firstKey ? Number(start & 0xffffffffn) : 0;
+        const hi = key === lastKey ? Number(last & 0xffffffffn) + 1 : LIMIT32;
+        count += BigInt(bitmap.rangeCardinality(lo, hi));
+      }
+    }
+    return count;
   }
 
   /** Whether all of the values in [start, end) are present. */

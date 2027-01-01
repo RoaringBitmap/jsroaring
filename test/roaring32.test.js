@@ -148,6 +148,37 @@ test("set operations", () => {
   }
 });
 
+test("intersects of mixed container types", () => {
+  const array = new RoaringBitmap32(Array.from({ length: 4096 }, (_, i) => i * 16));
+  const bitset = new RoaringBitmap32(Array.from({ length: 32768 }, (_, i) => i * 2));
+  const runs = RoaringBitmap32.fromRange(100, 200).addRange(1000, 2000);
+  const otherRuns = RoaringBitmap32.fromRange(150, 180).addRange(5000, 5010);
+  const odds = new RoaringBitmap32(Array.from({ length: 4096 }, (_, i) => i * 16 + 1));
+  const farRuns = RoaringBitmap32.fromRange(70000, 70100).addRange(80000, 80100);
+  const pairs = [
+    [array, bitset, true],
+    [bitset, array, true],
+    [array, runs, true],
+    [runs, array, true],
+    [bitset, runs, true],
+    [runs, bitset, true],
+    [runs, otherRuns, true],
+    [otherRuns, runs, true],
+    [array, odds, false],
+    [odds, array, false],
+    [bitset, odds, false],
+    [odds, bitset, false],
+    [runs, farRuns, false],
+    [farRuns, runs, false],
+    [array, farRuns, false],
+    [bitset, farRuns, false],
+  ];
+  for (const [a, b, expected] of pairs) {
+    assert.equal(a.intersects(b), expected);
+    assert.equal(a.intersects(b), a.andCardinality(b) > 0);
+  }
+});
+
 test("operations of a bitmap with itself", () => {
   const random = makeRandom(4);
   for (let round = 0; round < 20; round++) {
@@ -203,6 +234,29 @@ test("ranges", () => {
     );
     checkValues(b, values);
   }
+});
+
+test("rangeCardinality at container boundaries", () => {
+  const bitset = new RoaringBitmap32(Array.from({ length: 32768 }, (_, i) => i * 2));
+  assert.equal(bitset.rangeCardinality(0, 32), 16);
+  assert.equal(bitset.rangeCardinality(65472, 65504), 16);
+  assert.equal(bitset.rangeCardinality(0, 65536), 32768);
+  assert.equal(bitset.rangeCardinality(1, 65535), 32767);
+  assert.equal(bitset.rangeCardinality(65535, 65536), 0);
+
+  const many = new RoaringBitmap32(Array.from({ length: 10000 }, (_, i) => i * 65536));
+  const last = 9999 * 65536;
+  assert.equal(many.rangeCardinality(last, last + 32), 1);
+  assert.equal(many.rangeCardinality(0, 2 ** 32), 10000);
+  assert.equal(many.rangeCardinality(65536, last), 9998);
+  assert.equal(many.rangeCardinality(last + 1, 2 ** 32), 0);
+
+  const spanning = RoaringBitmap32.fromRange(65530, 65540);
+  assert.equal(spanning.rangeCardinality(65530, 65540), 10);
+  assert.equal(spanning.rangeCardinality(65535, 65537), 2);
+  assert.equal(spanning.rangeCardinality(0, 2 ** 32), 10);
+  assert.equal(spanning.rangeCardinality(10, 10), 0);
+  assert.equal(spanning.rangeCardinality(20, 10), 0);
 });
 
 test("order: rank, select, neighbors and iteration", () => {
