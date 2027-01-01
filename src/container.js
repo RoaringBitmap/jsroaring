@@ -89,6 +89,21 @@ function countRange(words, lo, hi) {
   return card + popcount(words[last] & lastMask(hi));
 }
 
+/** Whether any bit is set in [lo, hi). */
+function hasBits(words, lo, hi) {
+  if (lo >= hi) return false;
+  const first = lo >>> 5;
+  const last = (hi - 1) >>> 5;
+  if (first === last) {
+    return (words[first] & firstMask(lo) & lastMask(hi)) !== 0;
+  }
+  if ((words[first] & firstMask(lo)) !== 0) return true;
+  for (let i = first + 1; i < last; i++) {
+    if (words[i] !== 0) return true;
+  }
+  return (words[last] & lastMask(hi)) !== 0;
+}
+
 function setBits(words, lo, hi) {
   if (lo >= hi) return;
   const first = lo >>> 5;
@@ -837,7 +852,41 @@ export function intersects(a, b) {
   if (a.type === ARRAY && b.type === ARRAY) {
     return intersectArrays(a, b, null, 1) > 0;
   }
-  return andCardinality(a, b) > 0;
+  if (b.type === ARRAY || (b.type === RUN && a.type === BITSET)) [a, b] = [b, a];
+  // now a is an ARRAY and b is not, or a is a RUN and b is a BITSET or a RUN
+  const x = a.data;
+  const y = b.data;
+  if (a.type === ARRAY) {
+    if (b.type === BITSET) {
+      for (let i = 0; i < a.card; i++) {
+        if (((y[x[i] >>> 5] >>> (x[i] & 31)) & 1) !== 0) return true;
+      }
+      return false;
+    }
+    let r = 0;
+    for (let i = 0; i < a.card; i++) {
+      while (r < b.n && y[2 * r] + y[2 * r + 1] < x[i]) r++;
+      if (r === b.n) return false;
+      if (y[2 * r] <= x[i]) return true;
+    }
+    return false;
+  }
+  if (b.type === BITSET) {
+    for (let i = 0; i < a.n; i++) {
+      if (hasBits(y, x[2 * i], x[2 * i] + x[2 * i + 1] + 1)) return true;
+    }
+    return false;
+  }
+  let i = 0;
+  let j = 0;
+  while (i < a.n && j < b.n) {
+    const endA = x[2 * i] + x[2 * i + 1];
+    const endB = y[2 * j] + y[2 * j + 1];
+    if (Math.min(endA, endB) >= Math.max(x[2 * i], y[2 * j])) return true;
+    if (endA < endB) i++;
+    else j++;
+  }
+  return false;
 }
 
 export const isSubset = (a, b) =>
@@ -912,6 +961,34 @@ export function countBelow(c, x) {
   let card = 0;
   for (let i = 0; i < c.n && c.data[2 * i] < x; i++) {
     card += Math.min(x - c.data[2 * i], c.data[2 * i + 1] + 1);
+  }
+  return card;
+}
+
+/** Number of values in [lo, hi), with 0 <= lo <= hi <= 65536. */
+export function rangeCardinality(c, lo, hi) {
+  if (lo >= hi) return 0;
+  if (lo === 0 && hi === FULL) return c.card;
+  if (c.type === BITSET) {
+    // For a wide range, count the values outside it instead.
+    if (hi - lo >= FULL / 2) {
+      let outside = 0;
+      if (lo > 0) outside += countRange(c.data, 0, lo);
+      if (hi < FULL) outside += countRange(c.data, hi, FULL);
+      return c.card - outside;
+    }
+    return countRange(c.data, lo, hi);
+  }
+  if (c.type === ARRAY) {
+    return lowerBound(c.data, c.card, hi) - lowerBound(c.data, c.card, lo);
+  }
+  let card = 0;
+  for (let i = 0; i < c.n; i++) {
+    const start = c.data[2 * i];
+    const end = start + c.data[2 * i + 1] + 1;
+    if (start >= hi) break;
+    if (end <= lo) continue;
+    card += Math.min(end, hi) - Math.max(start, lo);
   }
   return card;
 }

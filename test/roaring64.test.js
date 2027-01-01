@@ -136,6 +136,8 @@ test("ranges across buckets", () => {
   b.flipRange(base - 4n, base + 2n);
   assert.deepEqual(b.toArray().slice(0, 4), [base - 4n, base - 1n, base, base + 2n]);
   assert.equal(b.rangeCardinality(base, base + 10n), 9n);
+  assert.equal(b.rangeCardinality(0, 2n ** 64n), b.size);
+  assert.equal(b.rangeCardinality(base + 100000n, 2n ** 64n), 0n);
   b.removeRange(0, 2n ** 64n);
   assert.ok(b.isEmpty());
   b.addRange(MAX - 1n, 2n ** 64n);
